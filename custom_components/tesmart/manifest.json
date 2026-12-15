@@ -1,11 +1,14 @@
 {
   "domain": "tesmart",
   "name": "TESmart HDMI Switch",
-  "codeowners": ["@hammeractually"],
+  "codeowners": [
+    "@thehammer"
+  ],
   "config_flow": true,
-  "documentation": "https://github.com/hammeractually/ha-tesmart",
+  "documentation": "https://github.com/thehammer/ha-tesmart",
   "integration_type": "device",
   "iot_class": "local_push",
-  "version": "1.0.0",
-  "requirements": []
+  "issue_tracker": "https://github.com/thehammer/ha-tesmart/issues",
+  "requirements": [],
+  "version": "1.1.0"
 }

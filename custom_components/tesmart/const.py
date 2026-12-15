@@ -31,6 +31,7 @@ CONF_POLLING_INTERVAL = "polling_interval"
 CONF_MUTE_BUZZER = "mute_buzzer"
 CONF_LED_TIMEOUT = "led_timeout"
 CONF_INPUTS = "inputs"
+CONF_SORT_INPUTS = "sort_inputs"
 
 # Discovery
 DISCOVERY_PORT = 5000

@@ -26,10 +26,12 @@ from .const import (
     CONF_MUTE_BUZZER,
     CONF_POLLING_INTERVAL,
     CONF_SWITCH_IP,
+    CONF_SORT_INPUTS,
     CONF_SWITCH_NAME,
     DEFAULT_POLLING_INTERVAL,
     DOMAIN,
 )
+from .display_order import SORT_MODES, SORT_PORT, ordered_labels
 from .switch_api import TESmartAPI
 
 _LOGGER = logging.getLogger(__name__)
@@ -83,9 +85,13 @@ class TESmartMediaPlayer(MediaPlayerEntity):
                 self._enabled_inputs[num] = label
                 self._source_to_input[label] = num
 
-        self._attr_source_list = [
-            self._enabled_inputs[k] for k in sorted(self._enabled_inputs)
-        ]
+        # Listed by port number by default, or alphabetically with sort_inputs: "name". HomeKit shows them in this order
+        # (see homekit_display_order.py), and its input identifiers follow it, so changing it needs the accessory reset.
+        sort_mode = entry.data.get(CONF_SORT_INPUTS, SORT_PORT)
+        if sort_mode not in SORT_MODES:
+            _LOGGER.warning("Unknown %s %r, listing inputs by port", CONF_SORT_INPUTS, sort_mode)
+            sort_mode = SORT_PORT
+        self._attr_source_list = ordered_labels(self._enabled_inputs, sort_mode)
 
         self._attr_device_info = {
             "identifiers": {(DOMAIN, entry.data[CONF_SWITCH_IP])},

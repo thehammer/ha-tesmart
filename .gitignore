@@ -1,3 +1,4 @@
 __pycache__/
-._*
+.pytest_cache/
 .DS_Store
+._*
