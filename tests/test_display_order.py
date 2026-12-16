@@ -36,32 +36,30 @@ def test_no_inputs_gives_an_empty_list():
 
 def test_encode_matches_what_hap_nodejs_produced_for_the_homebridge_plugin():
     # hap-nodejs encode(1, [0, 1, 2]).toString("hex") -> 01010000000101010000010102 (checked against the library itself)
-    assert encode_display_order(3).hex() == "01010000000101010000010102"
+    assert encode_display_order([0, 1, 2]).hex() == "01010000000101010000010102"
+    # and encode(1, [1, 16]).toString("base64") -> AQEBAAABARA=
+    assert base64.b64encode(encode_display_order([1, 16])).decode() == "AQEBAAABARA="
 
 
-def test_encode_is_a_tlv_with_a_zero_delimiter_between_entries():
-    assert encode_display_order(1).hex() == "010100"
-    assert encode_display_order(2).hex() == "010100" + "0000" + "010101"
+def test_encode_keeps_the_order_given_with_a_zero_delimiter_between_entries():
+    assert encode_display_order([5]).hex() == "010105"
+    assert encode_display_order([3, 1, 2]).hex() == "010103" "0000" "010101" "0000" "010102"
 
 
-def test_encode_sixteen_inputs_lists_identifiers_zero_to_fifteen_in_order():
-    raw = encode_display_order(16)
+def test_encode_sixteen_inputs_one_to_sixteen():
+    raw = encode_display_order(range(1, 17))
     entries = [raw[i:i + 3] for i in range(0, len(raw), 5)]  # 3 bytes per entry, 2-byte delimiter between
-    assert [e[2] for e in entries] == list(range(16))
+    assert [e[2] for e in entries] == list(range(1, 17))
     assert all(e[:2] == b"\x01\x01" for e in entries)
     assert len(raw) == 16 * 3 + 15 * 2
 
 
-def test_encode_zero_inputs_is_empty():
-    assert encode_display_order(0) == b""
+def test_encode_nothing_is_empty():
+    assert encode_display_order([]) == b""
 
 
-def test_encode_rejects_more_inputs_than_a_byte_can_identify():
+def test_encode_rejects_identifiers_a_byte_cannot_hold():
     with pytest.raises(ValueError):
-        encode_display_order(256)
+        encode_display_order([256])
     with pytest.raises(ValueError):
-        encode_display_order(-1)
-
-
-def test_the_value_homekit_receives_is_valid_base64_of_the_tlv():
-    assert base64.b64encode(encode_display_order(2)).decode() == "AQEAAAABAQE="
+        encode_display_order([-1])
