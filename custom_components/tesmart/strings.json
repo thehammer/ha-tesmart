@@ -20,5 +20,72 @@
     "abort": {
       "already_configured": "This switch is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "TESmart options",
+        "menu_options": {
+          "inputs": "Inputs and order",
+          "device": "Device settings"
+        }
+      },
+      "inputs": {
+        "title": "Inputs and order",
+        "description": "Rename or disable ports. Disabled ports are hidden from the source list. Enabled names must be unique. Changing these resets the HomeKit accessory automatically.",
+        "data": {
+          "label_1": "Port 1 name",
+          "label_2": "Port 2 name",
+          "label_3": "Port 3 name",
+          "label_4": "Port 4 name",
+          "label_5": "Port 5 name",
+          "label_6": "Port 6 name",
+          "label_7": "Port 7 name",
+          "label_8": "Port 8 name",
+          "label_9": "Port 9 name",
+          "label_10": "Port 10 name",
+          "label_11": "Port 11 name",
+          "label_12": "Port 12 name",
+          "label_13": "Port 13 name",
+          "label_14": "Port 14 name",
+          "label_15": "Port 15 name",
+          "label_16": "Port 16 name",
+          "enabled_1": "Port 1 enabled",
+          "enabled_2": "Port 2 enabled",
+          "enabled_3": "Port 3 enabled",
+          "enabled_4": "Port 4 enabled",
+          "enabled_5": "Port 5 enabled",
+          "enabled_6": "Port 6 enabled",
+          "enabled_7": "Port 7 enabled",
+          "enabled_8": "Port 8 enabled",
+          "enabled_9": "Port 9 enabled",
+          "enabled_10": "Port 10 enabled",
+          "enabled_11": "Port 11 enabled",
+          "enabled_12": "Port 12 enabled",
+          "enabled_13": "Port 13 enabled",
+          "enabled_14": "Port 14 enabled",
+          "enabled_15": "Port 15 enabled",
+          "enabled_16": "Port 16 enabled",
+          "sort_inputs": "Order inputs by"
+        }
+      },
+      "device": {
+        "title": "Device settings",
+        "data": {
+          "mute_buzzer": "Mute Buzzer",
+          "led_timeout": "LED Timeout",
+          "polling_interval": "Polling Interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "label_empty": "Name cannot be empty.",
+      "label_too_long": "Name must be 64 characters or fewer.",
+      "label_duplicate": "Another enabled input already has this name (names are compared ignoring case).",
+      "no_inputs_enabled": "Enable at least one input.",
+      "invalid_sort": "Choose port number or name.",
+      "invalid_polling_interval": "Polling interval must be between 0.1 and 60 seconds.",
+      "invalid_led_timeout": "Choose never, 10s or 30s."
+    }
   }
 }

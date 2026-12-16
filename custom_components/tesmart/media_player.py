@@ -28,10 +28,12 @@ from .const import (
     CONF_SWITCH_IP,
     CONF_SORT_INPUTS,
     CONF_SWITCH_NAME,
+    DEFAULT_MODEL,
     DEFAULT_POLLING_INTERVAL,
     DOMAIN,
 )
 from .display_order import SORT_MODES, SORT_PORT, ordered_labels
+from .input_options import normalize_inputs
 from .switch_api import TESmartAPI
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,6 +50,8 @@ async def async_setup_entry(
     # Apply initial settings
     if entry.data.get(CONF_MUTE_BUZZER):
         await api.mute_buzzer()
+    else:
+        await api.unmute_buzzer()
 
     led_timeout = entry.data.get(CONF_LED_TIMEOUT, "never")
     await api.set_led_timeout(led_timeout)
@@ -74,14 +78,16 @@ class TESmartMediaPlayer(MediaPlayerEntity):
         self._attr_name = None  # Use device name only (has_entity_name=True)
 
         # Build source list from configured inputs
-        self._input_config: list[dict] = entry.data.get(CONF_INPUTS, [])
+        self._input_config: list[dict] = normalize_inputs(
+            entry.data.get(CONF_INPUTS, []), entry.data.get(CONF_MODEL, DEFAULT_MODEL)
+        )
         self._enabled_inputs: dict[int, str] = {}
         self._source_to_input: dict[str, int] = {}
 
         for inp in self._input_config:
-            if inp.get("enabled", True):
+            if inp["enabled"]:
                 num = inp["physicalInput"]
-                label = inp.get("label", f"HDMI {num}")
+                label = inp["label"]
                 self._enabled_inputs[num] = label
                 self._source_to_input[label] = num
 

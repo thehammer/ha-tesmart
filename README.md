@@ -15,21 +15,19 @@ switch's name and IP address, model, polling interval and whether to mute the bu
 
 By default every port is named `HDMI 1` … `HDMI 16`.
 
-## Naming and hiding inputs
+## Configuring a switch
 
-Inputs are stored in the config entry under `inputs`, one object per physical port:
+Open **Settings → Devices & services → TESmart HDMI Switch → Configure**. There are two screens:
 
-```json
-{ "physicalInput": 1, "enabled": true, "label": "Switch 2" }
-```
+* **Inputs and order**: a name and an on/off switch for each port, and how to order the inputs. A disabled port is left out of the
+  source list. Enabled names must be unique (ignoring case) and at most 64 characters, and at least one port must stay enabled.
+* **Device settings**: mute the buzzer, the LED timeout (never, 10 s or 30 s) and the polling interval (0.1 to 60 seconds).
 
-A port with `"enabled": false` is left out of the source list. There is no screen for editing these yet: stop Home Assistant, edit the
-`tesmart` entry in `.storage/core.config_entries`, and start it again. Renaming or hiding inputs changes their HomeKit identifiers (see
-below), so reset the accessory afterwards.
+Saving reloads the integration, so the new names show up straight away. The switch's IP address, model and name are not editable here.
 
 ## Order of the inputs
 
-The source list is ordered by **port number** by default. Add `"sort_inputs": "name"` to the entry's data to list them
+The source list is ordered by **port number** by default. Choose **Name** under "Order inputs by" in the Configure screen to list them
 alphabetically (ignoring case, port number breaking ties).
 
 ### In Apple Home
@@ -48,9 +46,10 @@ How: on setup it wraps two methods of Home Assistant's HomeKit `TelevisionMediaP
 Other entities are untouched. If a Home Assistant upgrade changes that class, the hook logs a warning and does nothing: the switch keeps
 working and only the ordering reverts.
 
-Identifiers still follow positions in the source list, so adding, removing, renaming or re-sorting inputs shifts them, and Home may keep
-its old picture until the accessory is reset (the `homekit.reset_accessory` service for the TESmart entity; in accessory mode this reloads
-the accessory and keeps the pairing).
+Identifiers are positions in the source list, shifted to start at 1, so adding, removing, renaming or re-sorting inputs shifts them, and
+Home keeps its old picture until the accessory is reset. When HomeKit is set up, the integration now calls `homekit.reset_accessory` for
+the TESmart entity automatically after a save in the Configure screen that changes the inputs or their order (in accessory mode this
+reloads the accessory and keeps the pairing). Running that service by hand is only needed for changes made outside the Configure screen.
 
 ## Protocol notes
 
@@ -59,13 +58,25 @@ the reply is `AA BB 03 11 <n-1> EE`. Buzzer: `02 00` mute, `02 01` unmute. LED t
 
 ## Development
 
+Pure tests, which need only pytest (Python 3.13 or later):
+
 ```bash
 python -m pip install pytest
 python -m pytest
 ```
 
-The ordering and encoding logic (`display_order.py`) and the HomeKit hook (`homekit_display_order.py`) are pure Python and are tested
-without Home Assistant installed. The encoding is pinned to the bytes hap-nodejs produces for the same list.
+The ordering, encoding and options-validation logic (`display_order.py`, `input_options.py`) and the HomeKit hook
+(`homekit_display_order.py`) are pure Python and are tested without Home Assistant installed. The `tests/ha` tests are skipped in that
+setup.
+
+Home Assistant tests (options flow, reload, HomeKit reset), which need Python 3.14:
+
+```bash
+python -m pip install pytest-homeassistant-custom-component==0.13.375
+python -m pytest
+```
+
+CI runs both setups. The integration needs Home Assistant 2024.12.0 or later.
 
 ## License
 

@@ -6,7 +6,8 @@ on:
   pull_request:
 
 jobs:
-  test:
+  pure:
+    # Proves the pure modules need no Home Assistant; tests/conftest.py skips tests/ha here.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,5 +15,17 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install pytest
+      - run: python -m compileall -q custom_components
+      - run: python -m pytest -q
+
+  homeassistant:
+    # The plugin pins homeassistant==2026.10.4 and needs Python >= 3.14.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m pip install pytest-homeassistant-custom-component==0.13.375
       - run: python -m compileall -q custom_components
       - run: python -m pytest -q
