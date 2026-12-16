@@ -33,6 +33,9 @@ CONF_LED_TIMEOUT = "led_timeout"
 CONF_INPUTS = "inputs"
 CONF_SORT_INPUTS = "sort_inputs"
 
+# hass.data[DOMAIN] key: set of entry ids whose HomeKit accessory should be reset after the next reload
+HOMEKIT_RESET_PENDING = "homekit_reset_pending"
+
 # Discovery
 DISCOVERY_PORT = 5000
 DISCOVERY_TIMEOUT = 2.0

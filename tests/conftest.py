@@ -9,3 +9,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "tesm
 pkg = types.ModuleType("tesmart_pure")
 pkg.__path__ = [str(ROOT)]
 sys.modules["tesmart_pure"] = pkg
+
+import importlib.util
+
+# The Home Assistant tests need pytest-homeassistant-custom-component; the pure-only CI job skips them.
+collect_ignore = [] if importlib.util.find_spec("pytest_homeassistant_custom_component") else ["ha"]
