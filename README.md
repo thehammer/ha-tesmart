@@ -34,16 +34,23 @@ alphabetically (ignoring case, port number breaking ties).
 
 ### In Apple Home
 
-Home Assistant's HomeKit bridge gives each TV input an identifier by position but never publishes a `DisplayOrder`, so the Home app
-orders the inputs however it likes. This integration adds the missing characteristic **for TESmart televisions only**, mirroring the
-source list, which is what the Homebridge plugin did.
+Home Assistant's HomeKit bridge gives each TV input an identifier equal to its position in the source list (0, 1, 2, ...) and never
+publishes a `DisplayOrder`, so the Home app orders the inputs however it likes. The Homebridge plugin this replaces published a
+`DisplayOrder` and used the physical port (1-16) as the identifier. This integration gives **TESmart televisions only** the same shape:
 
-How: on setup it wraps two methods of Home Assistant's HomeKit `TelevisionMediaPlayer` class (which `ReceiverMediaPlayer` inherits) so the
-TESmart's TV service carries `DisplayOrder`. Other entities are untouched. If a Home Assistant upgrade changes that class, the hook logs
-a warning and does nothing: the switch keeps working and only the ordering reverts.
+* a `DisplayOrder` that mirrors the source list, and
+* identifiers that start at **1**, not 0. HomeKit uses an `ActiveIdentifier` of 0 for "no input", and the input that was identifier 0 was
+  the one Apple Home put last or left out of its list. (This is a diagnosis from observation, not documented Apple behaviour.) The
+  mapping between Home Assistant's zero-based positions and the identifiers Home sees stays inside the hook, so picking an input in Home
+  still selects that input.
 
-Identifiers are positions in the source list, so adding, removing, renaming or re-sorting inputs shifts them, and Home may keep its old
-picture until the accessory is reset (the `homekit.reset_accessory` service for the TESmart entity).
+How: on setup it wraps two methods of Home Assistant's HomeKit `TelevisionMediaPlayer` class (which `ReceiverMediaPlayer` inherits).
+Other entities are untouched. If a Home Assistant upgrade changes that class, the hook logs a warning and does nothing: the switch keeps
+working and only the ordering reverts.
+
+Identifiers still follow positions in the source list, so adding, removing, renaming or re-sorting inputs shifts them, and Home may keep
+its old picture until the accessory is reset (the `homekit.reset_accessory` service for the TESmart entity; in accessory mode this reloads
+the accessory and keeps the pairing).
 
 ## Protocol notes
 
